@@ -494,8 +494,10 @@ class InvestmentEvaluationModel:
 # Flask代码
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 import json
-import sqlite3
+import mysql.connector
+from mysql.connector import pooling
 from datetime import datetime
+from config import DB_CONFIG, POOL_CONFIG
 
 app = Flask(__name__)
 app.secret_key = 'investment_evaluation_secret_key'
@@ -509,61 +511,93 @@ if not os.path.exists('templates'):
 if not os.path.exists('static'):
     os.makedirs('static')
 
-DB_FILE = os.path.join(os.path.dirname(__file__), 'evaluations.db')
+# 创建MySQL连接池
+try:
+    connection_pool = mysql.connector.pooling.MySQLConnectionPool(
+        **DB_CONFIG,
+        **POOL_CONFIG
+    )
+    print("MySQL连接池创建成功")
+except mysql.connector.Error as err:
+    print(f"MySQL连接池创建失败: {err}")
+    connection_pool = None
 
 def init_db():
-    conn = sqlite3.connect(DB_FILE)
-    c = conn.cursor()
-    c.execute(
-        '''CREATE TABLE IF NOT EXISTS evaluations (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            company_name TEXT,
-            legal_representative TEXT,
-            phone TEXT,
-            email TEXT,
-            registration_number TEXT,
-            province TEXT,
-            city TEXT,
-            district TEXT,
-            registered_address TEXT,
-            annual_report_address TEXT,
-            veto_triggered INTEGER,
-            veto_reason TEXT,
-            total_score REAL,
-            rating_code TEXT,
-            rating_name TEXT,
-            quality TEXT,
-            suggestion TEXT,
-            report TEXT,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )'''
-    )
-    conn.commit()
-    conn.close()
+    """初始化数据库表结构"""
+    try:
+        conn = connection_pool.get_connection()
+        cursor = conn.cursor()
+        
+        # MySQL语法：使用AUTO_INCREMENT和DATETIME
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS evaluations (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                company_name VARCHAR(255),
+                legal_representative VARCHAR(100),
+                phone VARCHAR(20),
+                email VARCHAR(100),
+                registration_number VARCHAR(100),
+                province VARCHAR(50),
+                city VARCHAR(50),
+                district VARCHAR(50),
+                registered_address TEXT,
+                annual_report_address TEXT,
+                veto_triggered TINYINT(1),
+                veto_reason TEXT,
+                total_score DECIMAL(10,2),
+                rating_code VARCHAR(10),
+                rating_name VARCHAR(50),
+                quality VARCHAR(100),
+                suggestion TEXT,
+                report TEXT,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_company_name (company_name),
+                INDEX idx_created_at (created_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        ''')
+        
+        conn.commit()
+        cursor.close()
+        conn.close()
+        print("数据库表初始化成功")
+    except mysql.connector.Error as err:
+        print(f"数据库初始化失败: {err}")
 
 def get_db():
-    conn = sqlite3.connect(DB_FILE)
-    conn.row_factory = sqlite3.Row
-    return conn
+    """获取数据库连接"""
+    try:
+        return connection_pool.get_connection()
+    except mysql.connector.Error as err:
+        print(f"获取数据库连接失败: {err}")
+        return None
 
 def save_evaluation(company_data, veto_triggered, veto_reason, total_score, rating, report):
+    """保存评估结果到数据库"""
     conn = get_db()
-    c = conn.cursor()
-    rating_code = None
-    rating_name = None
-    quality = None
-    suggestion = None
-    if rating:
-        rating_code, rating_name, quality, suggestion = rating
-    created_at = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    c.execute(
-        '''INSERT INTO evaluations (
-            company_name, legal_representative, phone, email, registration_number,
-            province, city, district, registered_address, annual_report_address,
-            veto_triggered, veto_reason, total_score, rating_code, rating_name,
-            quality, suggestion, report, created_at
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
-        (
+    if not conn:
+        print("无法连接到数据库")
+        return
+    
+    try:
+        cursor = conn.cursor()
+        rating_code = None
+        rating_name = None
+        quality = None
+        suggestion = None
+        if rating:
+            rating_code, rating_name, quality, suggestion = rating
+        
+        created_at = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        
+        # MySQL使用%s作为占位符
+        cursor.execute('''
+            INSERT INTO evaluations (
+                company_name, legal_representative, phone, email, registration_number,
+                province, city, district, registered_address, annual_report_address,
+                veto_triggered, veto_reason, total_score, rating_code, rating_name,
+                quality, suggestion, report, created_at
+            ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+        ''', (
             company_data.get('company_name', ''),
             company_data.get('legal_representative', ''),
             company_data.get('phone', ''),
@@ -578,45 +612,108 @@ def save_evaluation(company_data, veto_triggered, veto_reason, total_score, rati
             veto_reason if veto_triggered else None,
             total_score if not veto_triggered else None,
             rating_code if not veto_triggered else None,
-            rating_name if not veto_triggered else None,
+            rating_name if not veto_triggered else None,                
             quality if not veto_triggered else None,
             suggestion if not veto_triggered else None,
             report if not veto_triggered else None,
             created_at,
-        )
-    )
-    conn.commit()
-    conn.close()
+        ))
+        
+        conn.commit()
+        cursor.close()
+    except mysql.connector.Error as err:
+        print(f"保存评估结果失败: {err}")
+        conn.rollback()
+    finally:
+        conn.close()
 
 def fetch_all_evaluations():
+    """获取所有评估记录"""
     conn = get_db()
-    rows = conn.execute('SELECT id, company_name, created_at, veto_triggered, veto_reason, rating_code FROM evaluations ORDER BY created_at DESC').fetchall()
-    conn.close()
-    return rows
+    if not conn:
+        return []
+    
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute('''
+            SELECT id, company_name, created_at, veto_triggered, veto_reason, rating_code 
+            FROM evaluations 
+            ORDER BY created_at DESC
+        ''')
+        rows = cursor.fetchall()
+        cursor.close()
+        conn.close()
+        return rows
+    except mysql.connector.Error as err:
+        print(f"查询失败: {err}")
+        conn.close()
+        return []
 
 def fetch_evaluations(search=None):
+    """根据搜索条件获取评估记录"""
     conn = get_db()
-    if search:
-        rows = conn.execute(
-            'SELECT id, company_name, created_at, veto_triggered, rating_code FROM evaluations WHERE company_name LIKE ? ORDER BY created_at DESC',
-            (f'%{search}%',)
-        ).fetchall()
-    else:
-        rows = conn.execute('SELECT id, company_name, created_at, veto_triggered, rating_code FROM evaluations ORDER BY created_at DESC').fetchall()
-    conn.close()
-    return rows
+    if not conn:
+        return []
+    
+    try:
+        cursor = conn.cursor(dictionary=True)
+        if search:
+            cursor.execute('''
+                SELECT id, company_name, created_at, veto_triggered, rating_code 
+                FROM evaluations 
+                WHERE company_name LIKE %s 
+                ORDER BY created_at DESC
+            ''', (f'%{search}%',))
+        else:
+            cursor.execute('''
+                SELECT id, company_name, created_at, veto_triggered, rating_code 
+                FROM evaluations 
+                ORDER BY created_at DESC
+            ''')
+        
+        rows = cursor.fetchall()
+        cursor.close()
+        conn.close()
+        return rows
+    except mysql.connector.Error as err:
+        print(f"查询失败: {err}")
+        conn.close()
+        return []
 
 def fetch_evaluation_by_id(eid):
+    """根据ID获取评估记录"""
     conn = get_db()
-    row = conn.execute('SELECT * FROM evaluations WHERE id = ?', (eid,)).fetchone()
-    conn.close()
-    return row
+    if not conn:
+        return None
+    
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute('SELECT * FROM evaluations WHERE id = %s', (eid,))
+        row = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        return row
+    except mysql.connector.Error as err:
+        print(f"查询失败: {err}")
+        conn.close()
+        return None
 
 def delete_evaluation(eid):
+    """删除评估记录"""
     conn = get_db()
-    conn.execute('DELETE FROM evaluations WHERE id = ?', (eid,))
-    conn.commit()
-    conn.close()
+    if not conn:
+        return
+    
+    try:
+        cursor = conn.cursor()
+        cursor.execute('DELETE FROM evaluations WHERE id = %s', (eid,))
+        conn.commit()
+        cursor.close()
+        conn.close()
+    except mysql.connector.Error as err:
+        print(f"删除失败: {err}")
+        conn.rollback()
+        conn.close()
 
 init_db()
 
@@ -875,4 +972,4 @@ if __name__ == "__main__":
         model.run()
     else:
         # Web模式
-        app.run(host='0.0.0.0', port=5000, debug=True)
+        app.run(host='0.0.0.0', port=5002, debug=True)
