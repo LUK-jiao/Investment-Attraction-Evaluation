@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-header text-center">
+        <h2>企业基本信息录入</h2>
+      </div>
+      <div class="card-body">
+        <p class="lead">请填写企业的基本信息：</p>
+
+        <form method="post" action="{{ url_for('company_info') }}" autocomplete="off">
+          <div class="mb-3">
+            <label for="company_name" class="form-label">企业名称：</label>
+            <input type="text" class="form-control border-top" id="company_name" name="company_name" required
+              autocomplete="off">
+          </div>
+
+          <div class="mb-3">
+            <label for="legal_representative" class="form-label">法定代表人：</label>
+            <input type="text" class="form-control border-top" id="legal_representative" name="legal_representative"
+              required autocomplete="off">
+          </div>
+
+          <div class="mb-3">
+            <label for="phone" class="form-label">联系电话：</label>
+            <input type="tel" class="form-control border-top" id="phone" name="phone" required autocomplete="off">
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label">邮箱地址：</label>
+            <input type="email" class="form-control border-top" id="email" name="email" required autocomplete="off">
+          </div>
+
+          <div class="mb-3">
+            <label for="registration_number" class="form-label">工商注册号：</label>
+            <input type="text" class="form-control border-top" id="registration_number" name="registration_number"
+              required autocomplete="off">
+          </div>
+
+          <div class="mb-3">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <label class="form-label mb-0" style="white-space: nowrap;">所属地区：</label>
+              <select class="form-select border-top region-select" id="province" name="province" required>
+                <option value="">请选择省份</option>
+              </select>
+              <select class="form-select border-top region-select" id="city" name="city" required>
+                <option value="">请选择城市</option>
+              </select>
+              <select class="form-select border-top region-select" id="district" name="district" required>
+                <option value="">请选择区县</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="registered_address" class="form-label">注册地址：</label>
+            <textarea class="form-control border-top" id="registered_address" name="registered_address" rows="1"
+              required autocomplete="off"></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label for="annual_report_address" class="form-label">最新年报地址(如与注册地址相同，可留空)：</label>
+            <textarea class="form-control border-top" id="annual_report_address" name="annual_report_address" rows="1"
+              autocomplete="off"></textarea>
+          </div>
+
+          <div class="d-grid gap-2 col-6 mx-auto mt-4">
+            <button type="submit" class="btn btn-primary">下一步</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

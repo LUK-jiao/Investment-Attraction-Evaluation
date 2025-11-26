@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header text-center">
+        <h3>已评估企业列表</h3>
+      </div>
+      <div class="card-body">
+        <form class="row g-2 mb-3" method="get" action="{{ url_for('evaluated_list') }}">
+          <div class="col-auto flex-grow-1">
+            <input type="text" class="form-control" name="q" placeholder="按企业名称搜索" value="{{ q or '' }}" />
+          </div>
+          <div class="col-auto">
+            <button type="submit" class="btn btn-primary">搜索</button>
+          </div>
+          {% if q %}
+          <div class="col-auto">
+            <a class="btn btn-outline-secondary" href="{{ url_for('evaluated_list') }}">清除</a>
+          </div>
+          {% endif %}
+        </form>
+        {% if evaluations and evaluations|length > 0 %}
+        <ul class="list-group">
+          {% for e in evaluations %}
+          <li class="list-group-item">
+            <div class="list-item-inline">
+            <a href="{{ url_for('evaluated_detail_with_name', name=e['company_name'], eid=e['id']) }}">{{ e['company_name'] }}</a>
+              <span class="badge bg-light text-dark">{{ e['created_at'] }}</span>
+              {% if e['veto_triggered'] == 1 %}
+              <span class="badge bg-danger"><strong>已否决</strong></span>
+              {% else %}
+              <span class="badge bg-primary"><strong>{{ e['rating_code'] or '未评级' }}</strong></span>
+              {% endif %}
+              <a class="delete-link ms-auto" href="#" data-action="{{ url_for('evaluated_delete_with_name', name=e['company_name'], eid=e['id']) }}">删除</a>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-center">{% if q %}无匹配记录{% else %}暂无评估记录{% endif %}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-8 mt-3 text-center">
+    <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">返回首页</a>
+  </div>
+</div>
+{% endblock %}

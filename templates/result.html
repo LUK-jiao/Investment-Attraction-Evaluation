@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+<!--
+  模板继承声明：
+  - 继承自base.html模板
+  - 将替换base.html中定义的content块内容
+-->
+
+{% block content %}
+<!--
+  内容块开始：
+  - 显示项目评估最终结果
+  - 包含否决状态和详细报告两种展示模式
+-->
+
+<!-- 主容器：使用Bootstrap的container类控制宽度 -->
+<div class="container mt-5" id="result">
+    <!-- 页面标题区 -->
+    <div class="header text-center">
+        <!-- text-center: 文本居中 -->
+        <h1>项目评估结果</h1>
+    </div>
+
+    <!-- 企业信息展示 -->
+    {% if company_data %}
+    <div class="card mb-3">
+        <div class="card-header bg-info text-white">
+            <h3 class="mb-3 text-center">企业基本信息</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>企业名称：</strong>{{ company_data.company_name }}</p>
+                    <p><strong>法定代表人：</strong>{{ company_data.legal_representative }}</p>
+                    <p><strong>联系电话：</strong>{{ company_data.phone }}</p>
+                    <p><strong>邮箱地址：</strong>{{ company_data.email }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>工商注册号：</strong>{{ company_data.registration_number }}</p>
+                    <p><strong>所属地区：</strong>{{ company_data.province }} - {{ company_data.city }} - {{ company_data.district }}</p>
+                    <p><strong>注册地址：</strong>{{ company_data.registered_address }}</p>
+                    {% if company_data.annual_report_address %}
+                    <p><strong>年报地址：</strong>{{ company_data.annual_report_address }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 条件渲染：检查是否触发否决条件 -->
+    {% if veto_triggered %}
+    <!--
+      否决状态显示：
+      - veto_triggered: 从后端传入的布尔值
+      - 当为True时显示否决信息
+    -->
+    <div class="alert alert-danger" role="alert">
+        <!-- alert-danger: 红色警示框样式 -->
+        <h2>项目被否决</h2>
+        <!-- 显示否决原因 -->
+        <p>原因：{{ veto_reason }}</p>
+        <!-- veto_reason: 从后端传入的字符串 -->
+        <hr>
+        <!-- 分隔线 -->
+        <p class="mb-0">根据评估规则，该项目不建议引进。</p>
+        <!-- mb-0: 移除段落底部边距 -->
+    </div>
+    {% else %}
+    <!--
+      正常评估结果展示：
+      - 当未触发否决时显示评分详情
+    -->
+
+    <!-- 评分概览卡片 -->
+    <div class="card mb-2">
+        <!-- card: Bootstrap卡片组件 -->
+        <div class="card-body p-2">
+            <!-- p-2: 内边距缩减 -->
+            <div class="row">
+                <!-- 响应式栅格布局 -->
+
+                <!-- 综合评分列 -->
+                <div class="col-md-3">
+                    <!-- col-md-3: 中等屏幕下占3列 -->
+                    <div class="d-flex align-items-center">
+                        <!-- 弹性布局+垂直居中 -->
+                        <span class="fw-bold me-2">综合评分：</span>
+                        <!-- fw-bold: 加粗文本 -->
+                        <strong>{{ total_score|round(2) }}</strong>
+                        <!--
+                          total_score: 后端传入的总分
+                          |round(2): Jinja2过滤器，保留2位小数
+                        -->
+                    </div>
+                </div>
+
+                <!-- 评级等级列 -->
+                <div class="col-md-3">
+                    <div class="d-flex align-items-center">
+                        <span class="fw-bold me-2">评级等级：</span>
+                        <strong>{{ rating[0] }}</strong>
+                        <!-- rating[0]: 评级字母（如"A"） -->
+                        <span class="ms-1 text-muted">{{ rating[1] }}</span>
+                        <!--
+                          rating[1]: 评级描述
+                          text-muted: 灰色次要文本
+                        -->
+                    </div>
+                </div>
+
+                <!-- 项目品质列 -->
+                <div class="col-md-3">
+                    <div class="d-flex align-items-center">
+                        <span class="fw-bold me-2">项目品质：</span>
+                        <span>{{ rating[2] }}</span>
+                        <!-- rating[2]: 品质描述 -->
+                    </div>
+                </div>
+
+                <!-- 决策建议列 -->
+                <div class="col-md-3">
+                    <div class="d-flex align-items-center">
+                        <span class="fw-bold me-2">决策建议：</span>
+                        <span>{{ rating[3] }}</span>
+                        <!-- rating[3]: 建议文本 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 详细报告卡片 -->
+    <div class="card mb-3 ">
+        <!-- mb-3: 底部外边距 -->
+        <div class="card-header bg-primary text-white text-center">
+            <!-- 蓝色标题栏 -->
+            <h2>详细评估报告</h2>
+        </div>
+        <div class="card-body">
+            <!-- 预格式化文本展示 -->
+            <pre><strong>{{ report }}</strong></pre>
+            <!--
+              pre: 保留格式的文本块
+              report: 后端传入的多行文本报告
+            -->
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 操作按钮区 -->
+    <div class="text-center mt-4">
+        <!-- mt-4: 顶部外边距 -->
+        <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">返回首页</a>
+        <!--
+          url_for('index'): 返回首页的路由
+          btn-primary btn-lg: 大号主要按钮
+        -->
+    </div>
+</div>
+{% endblock %}
+<!-- 内容块结束 -->

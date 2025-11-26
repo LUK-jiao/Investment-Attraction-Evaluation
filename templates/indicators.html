@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+<!--
+  模板继承声明：
+  - 继承自base.html模板
+  - 将替换base.html中定义的content块内容
+-->
+
+{% block content %}
+<!--
+  内容块开始：
+  - 定义评估系统的第二步（指标数据输入）界面
+  - 替换父模板中的content区域
+-->
+
+<!-- 选中样式改为全局CSS（static/style.css），这里不再内联样式 -->
+
+<!-- 响应式布局：使用Bootstrap栅格系统 -->
+<div class="row justify-content-center">
+    <!--
+      row: Bootstrap行容器
+      justify-content-center: 水平居中
+    -->
+
+    <!-- 主内容列：中等屏幕下占10列宽度 -->
+    <div class="col-md-10">
+        <!--
+          col-md-10: 在中等及以上屏幕占据10/12宽度
+          提供比首页更宽的内容区域（因表单需要更多空间）
+        -->
+
+        <!-- 卡片组件：作为主要内容容器 -->
+        <div class="card">
+            <!-- card: Bootstrap卡片组件基础类 -->
+
+            <!-- 卡片头部：显示当前步骤标题 -->
+            <div class="card-header text-center">
+                <!--
+                  card-header: 卡片头部样式
+                  text-center: 文本居中
+                -->
+                <h2>第二步：项目指标数据输入</h2>
+            </div>
+
+            <!-- 卡片主体：包含表单和指标输入区域 -->
+            <div class="card-body">
+                <!-- card-body: 卡片主体内容区域 -->
+
+                <!-- 引导说明文本 -->
+                <p class="lead">请为以下各项指标选择合适的选项：</p>
+                <!-- lead: 突出显示段落 -->
+
+                <!-- 评估表单开始 -->
+                <form method="post" action="{{ url_for('indicators') }}">
+                    <!--
+                      method="post": 表单提交方式
+                      action="{{ url_for('indicators') }}": 提交目标路由
+                    -->
+
+                    <!-- 遍历评估维度 -->
+                    {% for dim_code, dim_data in dimensions.items() %}
+                    <!--
+                      dimensions: 从后端传入的字典（包含所有评估维度）
+                      dim_code: 维度代码（如"A"）
+                      dim_data: 维度数据对象（含name/weight等属性）
+                    -->
+
+                    <!-- 单个维度卡片 -->
+                    <div class="card mb-4">
+                        <!--
+                          card mb-4: 卡片组件带底部外边距
+                          每个维度单独卡片展示
+                        -->
+
+                        <!-- 维度标题区 -->
+                        <div class="card-header bg-primary text-white">
+                            <!--
+                              bg-primary: 蓝色背景
+                              text-white: 白色文字
+                            -->
+                            <h4>{{ dim_code }}: {{ dim_data.name }} (权重: {{ dim_data.weight * 100 }}%)</h4>
+                            <!-- 显示维度代码、名称和权重百分比 -->
+                        </div>
+
+                        <!-- 维度内容区 -->
+                        <div class="card-body">
+                            <!-- 遍历当前维度的所有指标 -->
+                            {% for ind_code, ind_data in indicators[dim_code].items() %}
+                            <!--
+                              indicators: 从后端传入的嵌套字典
+                              ind_code: 指标代码（如"A1"）
+                              ind_data: 指标数据对象（含name/options等）
+                            -->
+
+                            <!-- 单个指标区块 -->
+                            <div class="mb-4">
+                                <!-- mb-4: 底部外边距 -->
+                                <h5>{{ ind_code }}: {{ ind_data.name }}</h5>
+                                <!-- 显示指标代码和名称 -->
+
+                                <!-- 遍历指标选项 -->
+                                {% for option in ind_data.options %}
+                                <!-- option: 指标的可选值文本 -->
+                                <div class="form-check">
+                                    <!-- form-check: Bootstrap单选按钮容器 -->
+                                    <input class="form-check-input" type="radio"
+                                           name="{{ ind_code }}"
+                                           id="{{ ind_code }}_{{ loop.index }}"
+                                           value="{{ loop.index }}"
+                                           {% if user_choices and ind_code in user_choices and user_choices[ind_code] == loop.index %} checked {% endif %}
+                                           required>
+                                    <!--
+                                      type="radio": 单选按钮
+                                      name="{{ ind_code }}": 使用指标代码作为name分组
+                                      id: 唯一标识符（指标代码+选项索引）
+                                      value: 选项索引值（1/2/3等）
+                                      required: 必填项
+                                    -->
+                                    <label class="form-check-label" for="{{ ind_code }}_{{ loop.index }}" id="{{ ind_code }}_label_{{ loop.index }}">
+                                        {{ option }}
+                                    </label>
+                                    <!-- 显示选项文本 -->
+                                </div>
+                                {% endfor %}
+
+                                <!-- 特殊指标处理（C1/C2需要百分比输入） -->
+                                {% if ind_code in ['C1', 'C2'] %}
+                                <!--
+                                  针对C1/C2指标的特殊逻辑：
+                                  当用户选择第三个选项时显示百分比输入框
+                                -->
+                                <div class="mt-2 collapse" id="{{ ind_code }}_percent_input">
+                                    <!--
+                                      collapse: 初始隐藏
+                                      id: 与JavaScript关联的DOM ID
+                                    -->
+                                    <div class="input-group">
+                                        <!-- input-group: Bootstrap输入框组合样式 -->
+                                        <span class="input-group-text">低于标准的百分比</span>
+                                        <input type="number" class="form-control"
+                                               name="{{ ind_code }}_percent"
+                                               id="{{ ind_code }}_percent"
+                                               placeholder="例如：10表示低于10%"
+                                               onwheel="event.preventDefault()">
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                    <div class="invalid-feedback" id="{{ ind_code }}_percent_feedback">
+                                        请输入低于标准的百分比
+                                    </div>
+                                </div>
+
+                                <!-- 动态显示/隐藏百分比输入框的脚本 -->
+                                <script>
+                                    document.addEventListener('DOMContentLoaded', function() {
+                                        const radioButtons = document.querySelectorAll('input[name="{{ ind_code }}"]');
+                                        const percentInput = document.getElementById('{{ ind_code }}_percent_input');
+                                        const percentField = document.getElementById('{{ ind_code }}_percent');
+                                        const percentFeedback = document.getElementById('{{ ind_code }}_percent_feedback');
+
+                                        // 初始检查是否已选择"低于标准"选项
+                                        const checkedRadio = document.querySelector('input[name="{{ ind_code }}"]:checked');
+                                        if (checkedRadio && checkedRadio.value === '3') {
+                                            percentInput.classList.add('show');
+                                            percentField.required = true;
+                                        }
+
+                                        radioButtons.forEach(function(radio) {
+                                            radio.addEventListener('change', function() {
+                                                if (this.value === '3') {
+                                                    percentInput.classList.add('show');
+                                                    percentField.required = true;
+                                                } else {
+                                                    percentInput.classList.remove('show');
+                                                    percentField.required = false;
+                                                }
+                                            });
+                                        });
+                                    });
+                                </script>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <!-- 表单提交按钮 -->
+                    <div class="d-grid gap-2 col-6 mx-auto mt-4">
+                        <!--
+                          d-grid: 网格布局
+                          gap-2: 元素间距2
+                          col-6: 6列宽度
+                          mx-auto: 水平居中
+                          mt-4: 顶部外边距4
+                        -->
+                        <button type="submit" class="btn btn-primary btn-lg">提交评估</button>
+                        <!--
+                          type="submit": 表单提交按钮
+                          btn-primary btn-lg: 大号主要按钮
+                        -->
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

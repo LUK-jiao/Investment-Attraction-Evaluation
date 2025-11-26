@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-10">
+    <div class="card">
+      <div class="card-header text-center">
+        <h3>企业评估详情</h3>
+      </div>
+      <div class="card-body text-start">
+        {% if evaluation %}
+        <h4 class="mb-3">基本信息</h4>
+        <div>
+          <div class="info-line"><strong>企业名称：</strong>{{ evaluation['company_name'] }}</div>
+          <div class="info-line"><strong>法定代表人：</strong>{{ evaluation['legal_representative'] }}</div>
+          <div class="info-line"><strong>联系电话：</strong>{{ evaluation['phone'] }}</div>
+          <div class="info-line"><strong>电子邮箱：</strong>{{ evaluation['email'] }}</div>
+          <div class="info-line"><strong>统一社会信用代码：</strong>{{ evaluation['registration_number'] }}</div>
+          <div class="info-line"><strong>省份：</strong>{{ evaluation['province'] }}</div>
+          <div class="info-line"><strong>城市：</strong>{{ evaluation['city'] }}</div>
+          <div class="info-line"><strong>区县：</strong>{{ evaluation['district'] }}</div>
+          <div class="info-line"><strong>注册地址：</strong>{{ evaluation['registered_address'] }}</div>
+          <div class="info-line"><strong>年报地址：</strong>{{ evaluation['annual_report_address'] }}</div>
+          <!-- <div class="info-line"><strong>评估时间：</strong>{{ evaluation['created_at'] }}</div> -->
+        </div>
+
+        {% if evaluation['veto_triggered'] == 1 %}
+        <h4 class="mt-4">评估结果</h4>
+        <div class="alert alert-danger">一票否决：{{ evaluation['veto_reason'] }}</div>
+        {% else %}
+        <h4 class="mt-4">评估结果</h4>
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <tbody>
+              <tr><th>综合评分：</th><td>{{ evaluation['total_score'] }}</td></tr>
+              <tr><th>评级等级：</th><td>{{ evaluation['rating_code'] }}（{{ evaluation['rating_name'] }}）</td></tr>
+              <tr><th>项目品质：</th><td>{{ evaluation['quality'] }}</td></tr>
+              <tr><th>决策建议：</th><td>{{ evaluation['suggestion'] }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4 class="mt-3">评估报告</h4>
+        <pre class="p-3 bg-light border">{{ evaluation['report'] }}</pre>
+        {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-10 mt-3 text-center">
+    <a href="#" class="btn btn-primary btn-lg" data-action="{{ url_for('evaluated_delete_with_name', name=evaluation['company_name'], eid=evaluation['id']) }}">删除</a>
+    <a href="{{ url_for('evaluated_list') }}" class="btn btn-primary btn-lg">返回列表</a>
+    <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">返回首页</a>
+  </div>
+</div>
+{% endblock %}

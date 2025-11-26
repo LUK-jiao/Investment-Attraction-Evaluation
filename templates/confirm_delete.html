@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header text-center">
+        <h3>确认删除</h3>
+      </div>
+      <div class="card-body text-start">
+        <p>将删除以下记录：</p>
+        <p><strong>企业名称：</strong>{{ evaluation['company_name'] }}</p>
+        <p><strong>评估时间：</strong>{{ evaluation['created_at'] }}</p>
+        <div class="d-flex gap-3">
+          <form method="post" action="{{ url_for('evaluated_delete', eid=evaluation['id']) }}">
+            <button type="submit" class="btn btn-danger">确认删除</button>
+          </form>
+          <a href="{{ url_for('evaluated_list') }}" class="btn btn-secondary">取消</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

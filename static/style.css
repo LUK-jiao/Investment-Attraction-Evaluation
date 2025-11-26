@@ -1,0 +1,292 @@
+/* 招商引资项目量化评估系统样式 */
+
+/* 主体样式 */
+body {
+    padding-top: 2rem;
+    /* 设置 body 的上内边距为 2rem（约32像素）*/
+    padding-bottom: 2rem;
+    /* 设置 body 的下内边距为 2rem（约32像素）*/
+    background-color: #f8f9fa;
+    font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    /* 设置 body 的字体族 浏览器会按照从左到右的优先级选择可用字体：*/
+    margin: 0;
+    padding: 0;
+}
+
+/* 标题区域 */
+.header {
+    padding: 2rem 0;
+    /* 设置内边距：上下为 2rem（约32像素），左右为 0 */
+    margin-bottom: 2rem;
+    /* 设置下外边距为 2rem（约32像素）*/
+    background: linear-gradient(135deg, #0062cc, #007bff);
+    /* 设置背景为线性渐变效果 */
+    /* 角度：135度（从左上到右下的对角线方向）*/
+    /* 颜色：从较深的蓝色 (#0062cc) 渐变到标准蓝色 (#007bff) */
+    color: white;
+    text-align: center;
+    /* 设置文字水平居中对齐 */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    /* 添加盒子阴影效果 */
+    /* 参数：X偏移(0) Y偏移(4px) 模糊半径(6px) 阴影颜色(黑色带10%透明度) */
+    /* 目的：让标题区域从页面背景中"浮起"，创造深度感和层次感，增强UI的立体效果 */
+}
+
+/* 页脚区域 */
+.footer {
+    margin-top: 2rem;
+    padding: 1rem 0;
+    background-color: #f8f9fa;
+    text-align: center;
+    border-top: 1px solid #dee2e6;
+    color: #6c757d;
+}
+
+/* 卡片样式 */
+.card {
+    margin-bottom: 1.5rem;
+    /* 设置下外边距为 1.5rem（约24像素）*/
+    border-radius: 0.5rem;
+    /* 设置边框圆角为 0.5rem（约8像素）*/
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+    /* 添加盒子阴影效果 */
+    /* 参数：X偏移(0) Y偏移(0.25rem) 模糊半径(0.5rem) 阴影颜色(黑色带10%透明度) */
+    /* 目的：给卡片添加轻微的悬浮感，使其从背景中凸显出来，创造深度层次 */
+    border: none;
+    /* 移除边框线 */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    /* 设置过渡动画效果 */
+    /* 属性：对transform和box-shadow属性应用过渡效果 */
+    /* 时长：0.3秒 */
+    /* 缓动函数：ease（慢-快-慢的平滑过渡）*/
+    /* 目的：让悬停时的变化不是突然的，而是有平滑的动画效果，提升用户体验 */
+}
+
+/* 定义卡片在鼠标悬停状态下的样式 */
+.card:hover {
+    transform: translateY(-5px);
+    /* 鼠标悬停时卡片向上移动5像素 */
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    /* 阴影变大变深，参数：Y偏移增大(0.5rem)，模糊半径增大(1rem)，透明度加深(15%) */
+}
+
+/* 卡片标题 */
+.card-header {
+    background: linear-gradient(135deg, #0062cc, #007bff);
+    /* 设置背景为135度角线性渐变，从深蓝色(#0062cc)到标准蓝色(#007bff) */
+    color: white;
+    font-weight: bold;
+    border-radius: 0.5rem 0.5rem 0 0 !important;
+    /* 设置左上角和右上角圆角为0.5rem，右下角和左下角为0 */
+    /* !important 确保此样式优先级最高，覆盖其他可能冲突的样式 */
+    padding: 1rem;
+    /* 设置内边距为1rem */
+}
+
+/* 按钮样式 */
+.btn-primary {
+    background: linear-gradient(135deg, #0062cc, #007bff);
+    /* 设置背景渐变，与卡片标题保持视觉一致性 */
+    border: none;
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.68);
+    /* 添加轻微阴影，创造按钮的悬浮感 */
+    transition: all 0.3s ease;
+    /* 为所有可动画属性设置0.3秒的平滑过渡效果 */
+}
+
+/* 按钮悬停状态样式 */
+.btn-primary:hover {
+    background: linear-gradient(135deg, #005cbf, #0069d9);
+    /* 悬停时使用更深的蓝色渐变，提供视觉反馈 */
+    transform: translateY(-px);
+    /* 按钮向上轻微移动2像素，模拟被按下的效果 */
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    /* 增大阴影强度和范围，增强悬浮感 */
+}
+
+/* 提示框样式 */
+.alert {
+    margin-top: 1rem;
+    /* 设置上下外边距为1rem，与其他元素保持适当间距 */
+    margin-bottom: 1rem;
+    border-radius: 0.5rem;
+    /* 设置0.5rem圆角，与整体设计语言保持一致 */
+    box-shadow: 0 0.25rem 0.5rem rgb(255, 0, 0);
+    /* 添加轻微阴影，使提示框从背景中凸显 */
+}
+
+/* 评分显示 */
+.display-1 {
+    font-weight: bold;
+    color: #007bff;
+}
+
+/* 详细报告 */
+pre {
+    background-color: #f8f9fa;
+    padding: 1rem;
+    /* 设置1rem内边距，让代码内容有良好的显示空间 */
+    border-radius: 0.5rem;
+    /* 设置圆角，保持设计语言的一致性 */
+    white-space: pre-wrap;
+    /* 允许长单词和URL在空格处换行，避免横向滚动条 */
+    font-family: 'Courier New', Courier, monospace;
+    /* 使用等宽字体族，保证代码字符的对齐和可读性 */
+    /* 优先级：Courier New > Courier > 系统默认等宽字体 */
+}
+
+/* 表格文本左对齐 */
+.table th,
+.table td {
+    text-align: left;
+}
+
+
+/* 响应式调整 */
+/* 媒体查询：当屏幕宽度小于等于768px时应用以下样式 */
+@media (max-width: 768px) {
+
+    /* 调整头部区域的内边距，在移动设备上减少空间占用 */
+    .header {
+        padding: 1rem 0;
+        /* 上下1rem，左右0 */
+    }
+
+    /* 调整卡片标题中的h2元素字体大小 */
+    .card-header h2 {
+        font-size: 1.5rem;
+        /* 在移动设备上使用更合适的字体大小 */
+    }
+
+    /* 调整评分显示的数字大小 */
+    .display-1 {
+        font-size: 3rem;
+        /* 在移动设备上保持足够大的显示效果 */
+    }
+}
+
+/* 选中项高亮样式（纯CSS，无需JS） */
+.form-check-input:checked + .form-check-label {
+    color: #0d6efd;
+    font-weight: bold;
+}
+
+/* 边框样式 - 补充Bootstrap简化的边框类 */
+.border-top {
+    border-top: 1px solid #dee2e6 !important;
+}
+
+.border-bottom {
+    border-bottom: 1px solid #dee2e6 !important;
+}
+
+.border-start {
+    border-left: 1px solid #dee2e6 !important;
+}
+
+.border-end {
+    border-right: 1px solid #dee2e6 !important;
+}
+
+.border {
+    border: 1px solid #dee2e6 !important;
+}
+
+/* 表单控件边框增强 */
+.form-control.border-top {
+    border: 1px solid #0000007f !important;
+    border-radius: 0.25rem !important;
+    background-color: #fff;
+}
+
+/* 所属地区选择框宽度优化 */
+.region-select {
+    flex: 0 0 150px; /* 固定宽度约200px，略短一些 */
+}
+
+/* 小屏幕下自动换行并占满宽度，避免挤压 */
+@media (max-width: 576px) {
+    .region-select {
+        flex: 1 1 100%;
+    }
+}
+.info-line {
+    margin-bottom: 0.5rem;
+}
+.info-line strong {
+    margin-right: 0.25rem;
+}
+.list-group {
+    list-style: none;
+    padding-left: 0;
+}
+
+.list-item-inline {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.list-item-inline a {
+    text-decoration: none;
+}
+.list-item-inline a:hover {
+    text-decoration: underline;
+}
+
+.delete-link {
+    color: #dc3545;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: none;
+}
+.delete-link:hover {
+    text-decoration: underline;
+    text-decoration-color: #dc3545;
+}
+
+.action-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+.action-bar .btn {
+    margin: 0;
+}
+.action-bar a,
+.action-bar .delete-link {
+    white-space: nowrap;
+}
+
+/* 删除确认弹框 */
+.confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+}
+.confirm-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.75rem 2rem rgba(0,0,0,0.2);
+    width: 420px;
+    max-width: 90vw;
+    padding: 1rem 1.25rem;
+}
+.confirm-title {
+    font-size: 1.25rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+.confirm-message { margin-bottom: 1rem; }
+.confirm-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }

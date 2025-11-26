@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- 文档类型声明，使用HTML5标准 -->
+<html lang="zh-CN">
+<!-- 根元素，设置语言为简体中文 -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 视口设置，确保在移动设备上正确显示和缩放 -->
+    <title>招商引资项目量化评估系统</title>
+
+    <!-- 引入Bootstrap CSS框架 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+    <!-- 引入自定义CSS文件 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <!-- 页面主体内容开始 -->
+
+    <!-- 页眉部分 -->
+    <div class="header">
+        <!-- 使用Bootstrap的container类控制内容宽度 -->
+        <div class="container"><!-- 主标题 -->
+            <h1>招商引资项目量化评估系统</h1>
+        </div>
+    </div>
+
+    <!-- 主内容容器 -->
+    <div class="container">
+        <!-- Flash消息显示区 -->
+        {% with messages = get_flashed_messages() %}
+        <!-- 获取Flask框架的flash消息 -->
+        {% if messages %}
+        <!-- 如果有消息则循环显示 -->
+        {% for message in messages %}
+        <!-- Bootstrap警告框样式，显示信息类消息 -->
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <!-- 显示消息内容 -->
+            {{ message }}
+            <!-- 可关闭按钮，带有aria标签提高可访问性 -->
+            <!-- <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button> -->
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <!-- 内容块占位符 -->
+        {% block content %}{% endblock %}
+        <!-- Flask模板继承点，子模板可以在此插入特定内容 -->
+    </div>
+
+    <!-- 页脚部分 -->
+    <div class="footer">
+        <div class="container">
+            <p>©招商引资项目量化评估系统</p>
+        </div>
+    </div>
+
+    <!-- 引入省市县联动数据文件 -->
+    <script src="{{ url_for('static', filename='location-data.js') }}"></script>
+    <!-- 删除确认弹框脚本 -->
+    <script src="{{ url_for('static', filename='delete-confirm.js') }}"></script>
+    
+    <!-- 删除确认弹框结构 -->
+    <div id="confirmOverlay" class="confirm-overlay" style="display:none;" data-list-url="{{ url_for('evaluated_list') }}">
+        <div class="confirm-box">
+            <div class="confirm-title">确认删除</div>
+            <div class="confirm-message">该操作将永久删除该记录，是否继续？</div>
+            <div class="confirm-actions">
+                <button id="confirmCancel" class="btn btn-secondary">取消</button>
+                <form id="confirmDeleteForm" method="post" style="margin:0;">
+                    <button id="confirmOk" type="button" class="btn btn-danger">确认删除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

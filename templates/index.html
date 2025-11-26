@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<!--
+  - 继承自base.html模板
+  - 将替换base.html中定义的content块内容
+-->
+<!--
+  内容块开始：
+  - 系统首页内容
+  - 包含系统介绍、评估流程和操作入口
+-->
+
+<!-- 响应式布局：使用Bootstrap栅格系统 -->
+<div class="row justify-content-center">
+  <!--
+      row: Bootstrap行容器
+      justify-content-center: 水平居中
+    -->
+
+  <!-- 主内容列：中等屏幕下占8列宽度 -->
+  <div class="col-md-8">
+    <!--
+          col-md-8: 在中等及以上屏幕占据8/12宽度
+          提供比全宽更聚焦的内容区域
+        -->
+
+    <!-- 卡片组件：作为主要内容容器 -->
+    <div class="card">
+      <!-- card: Bootstrap卡片组件基础类 -->
+
+      <!-- 卡片头部：显示系统名称 -->
+      <div class="card-header text-center">
+        <!--
+                  card-header: 卡片头部样式
+                  text-center: 文本居中
+                -->
+        <h2>欢迎使用招商引资项目量化评估系统</h2>
+      </div>
+
+      <!-- 卡片主体：包含系统介绍和功能入口 -->
+      <div class="card-body">
+        <!-- card-body: 卡片主体内容区域 -->
+
+        <!-- 系统简介 -->
+        <p class="lead text-center">
+          <!--
+                      lead: 突出显示段落
+                      text-center: 文本居中
+                    -->
+          本系统可帮助您对招商引资项目进行科学、量化的评估，为决策提供依据。
+        </p>
+
+        <!-- 主要操作按钮 -->
+        <div class="d-grid gap-2 col-6 mx-auto mt-4">
+          <!--
+                      d-grid: 网格布局
+                      gap-2: 元素间距为0.5rem
+                      col-6: 占据6列宽度
+                      mx-auto: 水平居中
+                      mt-4: 上边距1.5rem
+                    -->
+          <a href="{{ url_for('company_info') }}" class="btn btn-primary btn-lg">
+            <!--
+                          url_for('company_info'): 生成company_info路由的URL
+                          btn btn-primary btn-lg: 大号主要按钮样式
+                        -->
+            开始评估
+          </a>
+          <a href="{{ url_for('evaluated_list') }}" class="btn btn-primary btn-lg">
+            已评估查询
+          </a>
+        </div>
+
+        <!-- 评估流程说明 -->
+        <div class="mt-4">
+          <!-- mt-4: 上边距1.5rem -->
+          <h4>评估流程：</h4>
+          <ol>
+            <li>企业基本信息录入</li>
+            <li>一票否决条件检查</li>
+            <li>项目指标数据输入</li>
+            <li>生成评估报告</li>
+          </ol>
+        </div>
+
+        <!-- 评估维度说明 -->
+        <div class="mt-4">
+          <h4>评估维度：</h4>
+          <ul>
+            <!-- 无序列表展示五个维度及其权重 -->
+            <li>产业契合度 (15%)</li>
+            <li>企业实力 (25%)</li>
+            <li>经济贡献 (30%)</li>
+            <li>社会与环境效益 (15%)</li>
+            <li>风险与可持续性 (15%)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+<!-- 内容块结束 -->

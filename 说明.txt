@@ -1,0 +1,162 @@
+代码详细注释说明
+一. 类变量说明
+dimensions(字典):
+键: 维度代码 (如 'A', 'B')
+值: 包含维度信息的字典
+    name: 维度名称
+    weight: 维度权重 (占总分的比例)
+
+2.indicators(嵌套字典):
+外层键: 维度代码
+值: 该维度下的指标字典
+内层键: 指标代码 (如 'A1')
+值: 指标信息字典
+name: 指标名称
+weight: 指标在维度内的权重
+score: 指标得分 (初始为0)
+options: 指标选项列表 (用户选择的依据)
+
+3.veto_items(列表):
+包含所有一票否决项的字符串描述
+
+4.rating_scale(字典):
+键: 评级代码 (如 'A+')
+值: 评级信息字典
+min_score: 该评级的最低分数
+max_score: 该评级的最高分数
+name: 评级名称
+quality: 项目品质定性描述
+suggestion: 决策建议
+
+5.project_data(字典):
+存储用户输入的项目指标数据
+
+6.veto_data(字典):
+存储用户输入的一票否决数据
+
+二. 方法说明
+1.display_menu(title, options)
+功能: 显示菜单选项
+参数:
+title: 菜单标题
+options: 选项列表
+
+输出: 格式化的菜单界面
+
+2.get_user_choice(prompt, min_val=1, max_val=None)
+功能: 获取用户选择并验证
+参数:
+prompt: 提示信息
+min_val: 最小可选值 (默认1)
+max_val: 最大可选值 (默认无限制)
+
+返回: 用户选择的整数值
+处理: 循环直到用户输入有效值
+
+3.input_veto_conditions()
+功能: 检查一票否决条件
+流程:
+显示所有一票否决项
+用户逐项选择是否触发
+如果任何一项触发，立即终止评估
+返回: 布尔值 (True表示未触发否决，False表示已触发否决)
+
+4.input_indicator_data()
+功能: 输入所有指标数据
+流程:
+遍历所有维度和指标
+特殊处理A1指标 (可能触发一票否决)
+特殊处理C1和C2指标 (需要输入百分比)
+为每个指标设置得分
+返回: 布尔值 (True表示输入完成，False表示触发否决)
+
+5.calculate_dimension_score(dimension_code)
+功能: 计算单个维度得分
+参数: dimension_code- 维度代码
+返回: 维度得分 (该维度下所有指标得分的加权和)
+
+6.calculate_total_score()
+功能: 计算项目综合得分
+返回: 综合得分 (所有维度得分的加权和)
+
+7.get_rating(total_score)
+功能: 根据综合得分获取评级信息
+参数: total_score- 项目综合得分
+返回: 元组 (评级代码, 评级名称, 项目品质定性, 决策建议)
+
+8.generate_report(total_score, rating)
+功能: 生成评估报告
+参数:
+total_score: 综合得分
+rating: 评级信息元组
+
+返回: 格式化的报告字符串
+输出包含:
+    综合评分
+    评级等级
+    项目品质定性
+    决策建议
+    各维度得分详情
+    各指标得分详情
+
+9.run()
+功能: 评估系统主流程
+流程:
+1.检查一票否决条件
+2.输入指标数据
+3.计算总分
+4.获取评级
+5.生成并显示报告
+
+.keys()     取键
+.values()   取值
+.items()    取键和值
+
+三. Web版本功能说明
+1. 启动方式
+- Web模式：在项目根目录执行 `python main.py`，访问 `http://127.0.0.1:5000/`
+- 命令行模式：执行 `python main.py --cli` 进入交互式评估
+
+2. 路由与页面
+- `/` 首页（`templates/index.html`），含“开始评估”和“查询已评估”入口（`templates/index.html`）
+- `/company_info` 企业信息录入页（`templates/company_info.html`）
+- `/veto_check` 一票否决检查页（`templates/veto_check.html`）
+- `/indicators` 指标评估页（`templates/indicators.html`）
+- `/result` 结果页（`templates/result.html`），展示否决原因或评分与报告
+- `/evaluated` 已评估企业列表（`templates/evaluated_list.html`），支持搜索与删除
+- `/evaluated/<id>` 评估详情（`templates/evaluation_detail.html`）
+- `/evaluated/<id>/delete` 删除记录（POST），由弹框确认后触发
+
+3. 数据库存储
+- 类型：SQLite（`sqlite3`）
+- 文件：`evaluations.db`（`main.py:511`）
+- 初始化与建表：`main.py:513-538`
+- 连接方法：`get_db`（`main.py:543-546`）
+- 保存评估：`save_evaluation`（`main.py:548-586`）
+- 列表查询：`fetch_all_evaluations`（`main.py:588-592`）
+- 搜索查询：`fetch_evaluations`（`main.py:593-601`）
+- 详情查询：`fetch_evaluation_by_id`（`main.py:594-598`）
+- 删除记录：`delete_evaluation`（`main.py:600-605`）
+
+4. 列表与搜索
+- 列表页展示企业名称、创建时间、状态（否决或评级）
+- 搜索支持按企业名称模糊匹配（输入框内置“搜索”按钮），见 `templates/evaluated_list.html`
+
+5. 删除确认（当前页弹框）
+- 列表与详情页“删除”为红色文本；点击后在当前页面弹出居中确认框
+- 结构与样式：`templates/base.html` 中的弹框结构；样式位于 `static/style.css`（类 `.confirm-overlay`、`.confirm-box`）
+- 交互脚本：`static/delete-confirm.js`，拦截带 `data-action` 的元素点击，确认后通过隐藏表单POST到 `/evaluated/<id>/delete`
+
+6. 重复入库保护
+- 为避免刷新或返回导致重复保存，使用 `session['saved']` 标记（`main.py:785-802`）
+
+7. 前端样式与交互
+- 全局样式：`static/style.css`
+- 列表同行显示：类 `.list-item-inline`
+- 底部操作区并排：类 `.action-bar`
+- 删除链接样式：类 `.delete-link`（红色，悬停红色下划线）
+
+8. 重要文件
+- 后端：`main.py`
+- 模板：`templates/*.html`
+- 静态资源：`static/style.css`、`static/delete-confirm.js`、`static/bootstrap.min.css`、`static/location-data.js`

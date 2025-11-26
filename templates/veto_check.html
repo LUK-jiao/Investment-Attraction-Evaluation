@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+<!--
+  模板继承声明：
+  - 继承自base.html模板
+  - 将替换base.html中定义的content块内容
+-->
+
+{% block content %}
+<!--
+  内容块开始：
+  - 显示项目评估的第一步（一票否决条件检查）
+  - 包含动态生成的否决条件检查表单
+-->
+
+<!-- 响应式布局：使用Bootstrap栅格系统 -->
+<div class="row justify-content-center">
+  <!--
+      row: Bootstrap行容器
+      justify-content-center: 水平居中
+    -->
+
+  <!-- 主内容列：中等屏幕下占8列宽度 -->
+  <div class="col-md-8">
+    <!--
+          col-md-8: 在中等及以上屏幕占据8/12宽度
+          提供比全宽更聚焦的内容区域
+        -->
+
+    <!-- 卡片组件：作为主要内容容器 -->
+    <div class="card">
+      <!-- card: Bootstrap卡片组件基础类 -->
+
+      <!-- 卡片头部：显示当前步骤标题 -->
+      <div class="card-header text-center">
+        <!--
+                  card-header: 卡片头部样式
+                  text-center: 文本居中
+                -->
+        <h2>第一步：一票否决条件检查</h2>
+      </div>
+      
+      <!-- 企业信息展示 -->
+      {% if company_data %}
+      <div class="card-body border-bottom">
+        <h3 class="text-muted mb-3 text-center">企业基本信息</h3>
+        <div class="row">
+          <div class="col-md-6">
+            <p><strong>企业名称：</strong>{{ company_data.company_name }}</p>
+            <p><strong>法定代表人：</strong>{{ company_data.legal_representative }}</p>
+            <p><strong>联系电话：</strong>{{ company_data.phone }}</p>
+            <p><strong>邮箱地址：</strong>{{ company_data.email }}</p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>工商注册号：</strong>{{ company_data.registration_number }}</p>
+            <p><strong>所属地区：</strong>{{ company_data.province }} - {{ company_data.city }} - {{ company_data.district }}</p>
+            <p><strong>注册地址：</strong>{{ company_data.registered_address }}</p>
+            {% if company_data.annual_report_address %}
+            <p><strong>年报地址：</strong>{{ company_data.annual_report_address }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- 卡片主体：包含表单和检查项 -->
+      <div class="card-body">
+        <!-- card-body: 卡片主体内容区域 -->
+
+        <!-- 引导说明文本 -->
+        <p class="lead">请检查项目是否触发以下任一否决条件：</p>
+        <!-- lead: 突出显示段落 -->
+
+        <!-- 否决条件检查表单 -->
+        <form method="post" action="{{ url_for('veto_check') }}">
+          <!--
+                      method="post": 表单提交方式
+                      action="{{ url_for('veto_check') }}": 提交目标路由
+                    -->
+
+          <!-- 动态生成否决条件检查项 -->
+          {% for index, item in veto_items %}
+          <!--
+                      veto_items: 从后端传入的枚举列表
+                      index: 条件序号（从1开始）
+                      item: 条件描述文本
+                    -->
+
+          <!-- 单个否决条件卡片 -->
+          <div class="card mb-3">
+            <!--
+                          card: 卡片组件
+                          mb-3: 底部外边距
+                        -->
+            <div class="card-body">
+              <!-- 条件标题 -->
+              <h5 class="card-title">红线指标 {{ index }}：{{ item }}</h5>
+              <!--
+                              card-title: 卡片标题样式
+                              显示"红线指标 N：条件描述"
+                            -->
+
+              <!-- 单选按钮组（是/否选择） -->
+              <div class="form-check form-check-inline mt-2">
+                <!--
+                                  form-check-inline: 行内单选按钮
+                                  mt-2: 顶部外边距
+                                -->
+                <input class="form-check-input" type="radio" name="veto_{{ index }}" id="veto_{{ index }}_yes"
+                  value="1">
+                <!--
+                                  name="veto_{{ index }}": 按条件序号分组
+                                  id: 唯一DOM ID
+                                  value="1": 表示"是"
+                                -->
+                <label class="form-check-label" for="veto_{{ index }}_yes">是</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="veto_{{ index }}" id="veto_{{ index }}_no" value="2"
+                  checked>
+                <!--
+                                  checked: 默认选中"否"
+                                  value="2": 表示"否"
+                                -->
+                <label class="form-check-label" for="veto_{{ index }}_no">否</label>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+
+          <!-- 表单提交按钮 -->
+          <div class="d-grid gap-2 col-6 mx-auto mt-4">
+            <!--
+                          d-grid: 网格布局
+                          gap-2: 元素间距
+                          col-6: 6列宽度
+                          mx-auto: 水平居中
+                          mt-4: 顶部外边距
+                        -->
+            <button type="submit" class="btn btn-primary">下一步</button>
+            <!--
+                          type="submit": 表单提交按钮
+                          btn-primary: 主要操作按钮样式
+                        -->
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+<!-- 内容块结束 -->
